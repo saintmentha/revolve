@@ -14,7 +14,7 @@ A browser based 3D logo creator. Turn text or an image into an extruded, styled 
 
 ## Try it online
 
-Use the live version here: [Revolve](https://sites.google.com/view/menthas-logo-spinner/).
+Use the live version here: [Revolve](https://sites.google.com/view/menthas-logo-spinner/)
 
 ## Run locally
 

@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3DLogoLab Studio — Free Pro 3D Logo Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;900&family=Bebas+Neue&family=Righteous&family=Space+Grotesk:wght@700&family=Playfair+Display:wght@800&family=Syne:wght@800&family=Black+Ops+One&family=Pacifico&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#121214',
+              panel: '#1b1b1f',
+              card: '#222227',
+              border: '#27272c',
+              hover: '#2e2e35',
+              accent: '#6366f1',
+              accentHover: '#4f46e5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #121214;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom sleek scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #161619; }
+    ::-webkit-scrollbar-thumb { background: #323239; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4a4a55; }
+
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #2c2c34;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #6366f1;
+      border: 2px solid #e0e7ff;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #818cf8;
+    }
+
+    /* Checkerboard pattern for transparent preview */
+    .checkerboard-bg {
+      background-color: #1a1a1e;
+      background-image:
+        linear-gradient(45deg, #25252b 25%, transparent 25%),
+        linear-gradient(-45deg, #25252b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #25252b 75%),
+        linear-gradient(-45deg, transparent 75%, #25252b 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    /* Color input clean styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="h-screen flex flex-col select-none">
+
+  <!-- TOP NAVBAR -->
+  <header class="h-14 bg-studio-panel border-b border-studio-border px-3 sm:px-5 flex items-center justify-between shrink-0 z-30">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+        <i data-lucide="box" class="w-4 h-4 text-white"></i>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-sm sm:text-base tracking-tight text-white">3DLogoLab <span class="text-indigo-400 font-semibold">Studio</span></span>
+        <span class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <i data-lucide="unlock" class="w-2.5 h-2.5"></i> Pro Unlocked
+        </span>
+      </div>
+    </div>
+
+    <!-- Center Mode Switcher -->
+    <div class="flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border">
+      <button id="navModeText" class="mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-studio-card text-white shadow">
+        <i data-lucide="type" class="w-3.5 h-3.5 text-indigo-400"></i>
+        <span>Text to 3D</span>
+      </button>
+      <button id="navModeImage" class="mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white">
+        <i data-lucide="shapes" class="w-3.5 h-3.5 text-purple-400"></i>
+        <span>Image / SVG to 3D</span>
+      </button>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btnResetCamera" title="Reset Camera View" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-studio-card hover:bg-studio-hover text-zinc-300 border border-studio-border transition">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline">Reset View</span>
+      </button>
+      <button id="btnQuickUpload" title="Upload SVG, PNG, JPG or Font" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-studio-card hover:bg-studio-hover text-zinc-300 border border-studio-border transition">
+        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+        <span>Upload</span>
+      </button>
+      <button id="btnOpenExport" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden relative">
+
+    <!-- LEFT SIDEBAR: Design & Geometry -->
+    <aside class="w-full lg:w-80 xl:w-[330px] bg-studio-panel border-b lg:border-b-0 lg:border-r border-studio-border flex flex-col shrink-0 lg:h-full lg:overflow-y-auto z-20">
+      <div class="p-4 space-y-5">
+
+        <!-- TEXT TO 3D PANEL -->
+        <div id="panelTextMode" class="space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="type" class="w-3.5 h-3.5 text-indigo-400"></i> 3D Typography
+            </h2>
+            <span id="fontStatusBadge" class="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-400">Vector Ready</span>
+          </div>
+
+          <!-- Text Input -->
+          <div>
+            <label class="block text-xs font-medium text-zinc-300 mb-1.5">Logo Text</label>
+            <input id="logoTextInput" type="text" value="NOVA" maxlength="24" placeholder="Enter your brand..."
+              class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-sm font-semibold text-white focus:outline-none focus:border-indigo-500 transition" />
+          </div>
+
+          <!-- Font Selector + Random -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-zinc-300">Font Family</label>
+              <button id="btnRandomFont" class="text-[11px] text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-medium">
+                <i data-lucide="shuffle" class="w-3 h-3"></i> Random Font
+              </button>
+            </div>
+            <select id="fontSelect" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white focus:outline-none focus:border-indigo-500">
+              <option value="Orbitron">Orbitron — Futuristic Tech</option>
+              <option value="Bebas Neue">Bebas Neue — Condensed Display</option>
+              <option value="Righteous">Righteous — Modern Geometric</option>
+              <option value="Space Grotesk">Space Grotesk — Clean Bold</option>
+              <option value="Syne">Syne — Avant-Garde Art</option>
+              <option value="Black Ops One">Black Ops One — Stencil Heavy</option>
+              <option value="Playfair Display">Playfair Display — Luxury Serif</option>
+              <option value="Pacifico">Pacifico — Brush Script</option>
+            </select>
+          </div>
+
+          <!-- Custom Font Upload (.ttf / .otf / .woff) -->
+          <div>
+            <label class="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-xl border border-dashed border-zinc-700 hover:border-indigo-500 bg-studio-bg/60 hover:bg-studio-card cursor-pointer transition text-xs text-zinc-400 hover:text-zinc-200">
+              <i data-lucide="file-type" class="w-3.5 h-3.5 text-indigo-400"></i>
+              <span id="customFontLabel">Upload Custom Font (.ttf, .otf, .woff)</span>
+              <input id="customFontInput" type="file" accept=".ttf,.otf,.woff" class="hidden" />
+            </label>
+          </div>
+
+          <!-- Letter Spacing -->
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-400">Letter Spacing</span>
+              <span id="valLetterSpacing" class="text-zinc-200 font-mono">0.08</span>
+            </div>
+            <input id="sliderLetterSpacing" type="range" min="-0.15" max="0.6" step="0.01" value="0.08" />
+          </div>
+        </div>
+
+        <!-- IMAGE / SVG TO 3D PANEL -->
+        <div id="panelImageMode" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="shapes" class="w-3.5 h-3.5 text-purple-400"></i> Vector & Raster Extruder
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-purple-500/15 text-purple-300">SVG / PNG / JPG</span>
+          </div>
+
+          <!-- Dropzone -->
+          <label id="imageDropBox" class="flex flex-col items-center justify-center gap-1.5 p-4 rounded-xl border-2 border-dashed border-zinc-700 hover:border-purple-500 bg-studio-bg/70 hover:bg-studio-card cursor-pointer transition text-center">
+            <div class="w-9 h-9 rounded-full bg-purple-500/15 flex items-center justify-center text-purple-400">
+              <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs font-semibold text-zinc-200">Click or Drop SVG / PNG / JPG</p>
+            <p class="text-[11px] text-zinc-500">Auto-traces transparent or high-contrast logos into 3D mesh</p>
+            <input id="logoFileInput" type="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+
+          <!-- Built-in Sample Vectors -->
+          <div>
+            <span class="block text-xs font-medium text-zinc-400 mb-2">Instant Preset Icons</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-preset="hexagon" class="sample-svg-btn flex flex-col items-center gap-1 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-purple-500/50 transition">
+                <i data-lucide="hexagon" class="w-5 h-5 text-indigo-400"></i>
+                <span class="text-[11px] text-zinc-300">Hex Core</span>
+              </button>
+              <button data-preset="bolt" class="sample-svg-btn flex flex-col items-center gap-1 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-purple-500/50 transition">
+                <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+                <span class="text-[11px] text-zinc-300">Thunder</span>
+              </button>
+              <button data-preset="crown" class="sample-svg-btn flex flex-col items-center gap-1 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-purple-500/50 transition">
+                <i data-lucide="crown" class="w-5 h-5 text-pink-400"></i>
+                <span class="text-[11px] text-zinc-300">Royal</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Raster Trace Controls (shown when PNG/JPG loaded) -->
+          <div id="rasterControls" class="hidden p-3 rounded-xl bg-studio-bg border border-studio-border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">Image Trace Threshold</span>
+              <span id="valThreshold" class="text-xs font-mono text-purple-400">128</span>
+            </div>
+            <input id="sliderThreshold" type="range" min="15" max="240" step="1" value="128" />
+            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+              <input id="chkInvertTrace" type="checkbox" class="rounded bg-studio-card border-zinc-700 text-indigo-500 focus:ring-0" />
+              <span>Invert Light / Dark Detection</span>
+            </label>
+          </div>
+        </div>
+
+        <hr class="border-studio-border" />
+
+        <!-- 3D EXTRUSION & BEVEL GEOMETRY -->
+        <div class="space-y-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-3.5 h-3.5 text-indigo-400"></i> Extrusion & Bevel
+          </h2>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-400">Thickness (Depth)</span>
+              <span id="valDepth" class="text-zinc-200 font-mono">0.45</span>
+            </div>
+            <input id="sliderDepth" type="range" min="0.05" max="2.0" step="0.05" value="0.45" />
+          </div>
+
+          <div class="flex items-center justify-between pt-0.5">
+            <span class="text-xs font-medium text-zinc-300">Enable Bevel Edges</span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input id="chkBevel" type="checkbox" checked class="sr-only peer">
+              <div class="w-9 h-5 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+            </label>
+          </div>
+
+          <div id="bevelSubControls" class="space-y-3 pl-2.5 border-l-2 border-indigo-500/30">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-400">Bevel Size</span>
+                <span id="valBevelSize" class="text-zinc-200 font-mono">0.035</span>
+              </div>
+              <input id="sliderBevelSize" type="range" min="0.005" max="0.15" step="0.005" value="0.035" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-400">Bevel Depth</span>
+                <span id="valBevelThickness" class="text-zinc-200 font-mono">0.04</span>
+              </div>
+              <input id="sliderBevelThickness" type="range" min="0.005" max="0.2" step="0.005" value="0.04" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-400">Bevel Smoothness</span>
+                <span id="valBevelSegments" class="text-zinc-200 font-mono">5</span>
+              </div>
+              <input id="sliderBevelSegments" type="range" min="1" max="10" step="1" value="5" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-400">Overall Scale</span>
+              <span id="valScale" class="text-zinc-200 font-mono">1.00x</span>
+            </div>
+            <input id="sliderScale" type="range" min="0.4" max="2.0" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <hr class="border-studio-border" />
+
+        <!-- SCENE & STUDIO LIGHTING -->
+        <div class="space-y-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i> Scene & Studio Light
+          </h2>
+
+          <!-- Background Color + Swatches -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-zinc-400">Backdrop</span>
+              <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                <input id="chkTransparentBg" type="checkbox" class="rounded bg-studio-bg border-zinc-700 text-indigo-500 focus:ring-0" />
+                <span>Transparent</span>
+              </label>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="bgColorPicker" type="color" value="#16161a" class="w-8 h-8 cursor-pointer shrink-0" />
+              <button data-bg="#16161a" class="bg-swatch w-7 h-7 rounded-lg bg-[#16161a] border border-zinc-600 hover:scale-105 transition" title="Dark Studio"></button>
+              <button data-bg="#09090b" class="bg-swatch w-7 h-7 rounded-lg bg-[#09090b] border border-zinc-700 hover:scale-105 transition" title="Pitch Black"></button>
+              <button data-bg="#f4f4f5" class="bg-swatch w-7 h-7 rounded-lg bg-[#f4f4f5] border border-zinc-400 hover:scale-105 transition" title="Studio White"></button>
+              <button data-bg="#1e1b4b" class="bg-swatch w-7 h-7 rounded-lg bg-[#1e1b4b] border border-indigo-700 hover:scale-105 transition" title="Deep Indigo"></button>
+              <button data-bg="#042f2e" class="bg-swatch w-7 h-7 rounded-lg bg-[#042f2e] border border-teal-700 hover:scale-105 transition" title="Emerald Dark"></button>
+            </div>
+          </div>
+
+          <!-- Studio HDRI Preset -->
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Reflection Studio Rig</label>
+            <select id="envPresetSelect" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white focus:outline-none focus:border-indigo-500">
+              <option value="softbox">Studio Softbox (Clean Commercial)</option>
+              <option value="cyberpunk">Neon Cyberpunk (Magenta / Cyan)</option>
+              <option value="sunset">Golden Hour (Warm Amber / Violet)</option>
+              <option value="contrast">High-Contrast Rim (Dark Chrome)</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-400">Environment Intensity</span>
+              <span id="valEnvIntensity" class="text-zinc-200 font-mono">1.35</span>
+            </div>
+            <input id="sliderEnvIntensity" type="range" min="0.2" max="3.0" step="0.05" value="1.35" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-zinc-400">Light Rig Angle</span>
+              <span id="valLightAngle" class="text-zinc-200 font-mono">45°</span>
+            </div>
+            <input id="sliderLightAngle" type="range" min="0" max="360" step="5" value="45" />
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTER VIEWPORT -->
+    <main id="viewportContainer" class="relative flex-1 min-h-[420px] lg:h-full bg-[#16161a] overflow-hidden flex items-center justify-center">
+      <!-- Three.js Canvas Mount -->
+      <div id="canvasHost" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- Top-Left Viewport Info Pill -->
+      <div class="absolute top-3 left-3 pointer-events-none flex items-center gap-2">
+        <div class="px-2.5 py-1 rounded-lg bg-studio-panel/85 backdrop-blur-md border border-studio-border text-[11px] text-zinc-400 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="polyCountLabel">0 tris</span>
+          <span class="text-zinc-600">|</span>
+          <span id="fpsLabel">60 FPS</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Quick Camera Presets -->
+      <div class="absolute top-3 right-3 flex items-center gap-1 bg-studio-panel/85 backdrop-blur-md p-1 rounded-xl border border-studio-border">
+        <button data-cam="front" class="cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:bg-studio-card hover:text-white transition">Front</button>
+        <button data-cam="iso" class="cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-white transition">3D Iso</button>
+        <button data-cam="side" class="cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:bg-studio-card hover:text-white transition">Side</button>
+        <button data-cam="top" class="cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:bg-studio-card hover:text-white transition">Top</button>
+      </div>
+
+      <!-- Floating Bottom Playback HUD -->
+      <div class="absolute bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-md bg-studio-panel/90 backdrop-blur-md border border-studio-border rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-center gap-3 z-10">
+        <button id="btnPlayPause" class="w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0 transition" title="Play / Pause Animation">
+          <i id="iconPlayPause" data-lucide="pause" class="w-4 h-4"></i>
+        </button>
+
+        <div class="flex-1 flex flex-col gap-1">
+          <div class="flex justify-between text-[11px]">
+            <span class="text-zinc-400 font-medium" id="hudAnimName">360° Turntable Spin</span>
+            <span class="text-indigo-400 font-mono" id="hudSpeedVal">1.0x</span>
+          </div>
+          <input id="hudSpeedSlider" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+        </div>
+
+        <button id="btnCenterModel" class="p-2 rounded-xl bg-studio-card hover:bg-studio-hover text-zinc-300 border border-studio-border transition" title="Re-center Camera">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Fullscreen Drag & Drop Overlay -->
+      <div id="dragOverlay" class="hidden absolute inset-0 bg-indigo-950/80 backdrop-blur-sm border-2 border-dashed border-indigo-400 z-40 flex flex-col items-center justify-center gap-3 pointer-events-none">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-xl">
+          <i data-lucide="sparkles" class="w-7 h-7"></i>
+        </div>
+        <p class="text-lg font-bold text-white">Drop SVG, PNG, JPG, or Font (.TTF/.OTF)</p>
+        <p class="text-xs text-indigo-200">Instant 3D extrusion with zero paywalls</p>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Materials & Animations -->
+    <aside class="w-full lg:w-80 xl:w-[340px] bg-studio-panel border-t lg:border-t-0 lg:border-l border-studio-border flex flex-col shrink-0 lg:h-full lg:overflow-y-auto z-20">
+      <div class="p-4 space-y-5">
+
+        <!-- ANIMATIONS SECTION -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="play-circle" class="w-3.5 h-3.5 text-emerald-400"></i> Motion & Animation
+            </h2>
+            <span class="text-[10px] font-semibold text-emerald-400">ALL FREE</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2" id="animationGrid">
+            <button data-anim="none" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition">
+              <i data-lucide="hand" class="w-3.5 h-3.5 text-zinc-400 shrink-0"></i>
+              <span class="truncate">Static / Orbit</span>
+            </button>
+            <button data-anim="turntable" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500 text-left text-xs font-semibold text-white transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
+              <span class="truncate">360° Turntable</span>
+            </button>
+            <button data-anim="pendulum" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition">
+              <i data-lucide="compass" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+              <span class="truncate">Pendulum Swing</span>
+            </button>
+            <button data-anim="float" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+              <span class="truncate">Levitate Float</span>
+            </button>
+            <button data-anim="wobble" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-pink-400 shrink-0"></i>
+              <span class="truncate">Tilt & Pulse</span>
+            </button>
+            <button data-anim="figure8" class="anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition">
+              <i data-lucide="infinity" class="w-3.5 h-3.5 text-purple-400 shrink-0"></i>
+              <span class="truncate">Figure-8 Orbit</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Speed</span>
+                <span id="valAnimSpeed" class="text-zinc-200 font-mono">1.0x</span>
+              </div>
+              <input id="sliderAnimSpeed" type="range" min="0.1" max="3.0" step="0.1" value="1.0" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Amplitude</span>
+                <span id="valAnimAmp" class="text-zinc-200 font-mono">1.0</span>
+              </div>
+              <input id="sliderAnimAmp" type="range" min="0.2" max="2.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-studio-border" />
+
+        <!-- MATERIALS & PBR SHADERS -->
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+              <i data-lucide="gem" class="w-3.5 h-3.5 text-purple-400"></i> PBR Materials
+            </h2>
+            <span class="text-[10px] text-zinc-400" id="activeMatLabel">Polished Chrome</span>
+          </div>
+
+          <!-- Category Pills -->
+          <div class="flex gap-1 bg-studio-bg p-1 rounded-xl border border-studio-border overflow-x-auto">
+            <button data-matcat="chrome" class="mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-studio-card text-white whitespace-nowrap transition">Chrome</button>
+            <button data-matcat="gold" class="mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Gold</button>
+            <button data-matcat="cosmic" class="mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Cosmic</button>
+            <button data-matcat="galactic" class="mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Patterns</button>
+          </div>
+
+          <!-- Material Swatches Grid (Populated via JS) -->
+          <div id="materialSwatchesGrid" class="grid grid-cols-2 gap-2"></div>
+
+          <!-- Custom PBR Sliders -->
+          <div class="p-3 rounded-xl bg-studio-bg border border-studio-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">Custom Surface Fine-Tune</span>
+              <input id="matColorPicker" type="color" value="#ffffff" class="w-6 h-6 cursor-pointer" title="Base Albedo Tint" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Metalness (Reflection)</span>
+                <span id="valMetalness" class="text-zinc-200 font-mono">1.00</span>
+              </div>
+              <input id="sliderMetalness" type="range" min="0" max="1" step="0.01" value="1.0" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Roughness (Matte vs Gloss)</span>
+                <span id="valRoughness" class="text-zinc-200 font-mono">0.08</span>
+              </div>
+              <input id="sliderRoughness" type="range" min="0.02" max="1" step="0.01" value="0.08" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Clearcoat Glaze</span>
+                <span id="valClearcoat" class="text-zinc-200 font-mono">0.40</span>
+              </div>
+              <input id="sliderClearcoat" type="range" min="0" max="1" step="0.02" value="0.4" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Bump / Texture Depth</span>
+                <span id="valBumpScale" class="text-zinc-200 font-mono">0.03</span>
+              </div>
+              <input id="sliderBumpScale" type="range" min="0" max="0.15" step="0.005" value="0.03" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span class="text-zinc-400">Pattern / Texture Scale</span>
+                <span id="valTexScale" class="text-zinc-200 font-mono">1.0x</span>
+              </div>
+              <input id="sliderTexScale" type="range" min="0.2" max="4.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+
+          <!-- Custom Texture Map Uploads -->
+          <div class="space-y-2">
+            <span class="block text-xs font-medium text-zinc-400">Custom PBR Texture Maps</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <label class="flex flex-col items-center justify-center p-2 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border cursor-pointer text-center transition">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-400 mb-1"></i>
+                <span class="text-[10px] text-zinc-300">Diffuse</span>
+                <input id="texDiffuseInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="flex flex-col items-center justify-center p-2 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border cursor-pointer text-center transition">
+                <i data-lucide="contrast" class="w-3.5 h-3.5 text-amber-400 mb-1"></i>
+                <span class="text-[10px] text-zinc-300">Roughness</span>
+                <input id="texRoughnessInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <label class="flex flex-col items-center justify-center p-2 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border cursor-pointer text-center transition">
+                <i data-lucide="mountain" class="w-3.5 h-3.5 text-emerald-400 mb-1"></i>
+                <span class="text-[10px] text-zinc-300">Bump/Norm</span>
+                <input id="texBumpInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- EXPORT MODAL (100% UNLOCKED) -->
+  <div id="exportModal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-studio-panel border border-studio-border rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fadeIn">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="download-cloud" class="w-5 h-5 text-indigo-400"></i>
+          <h3 class="font-bold text-base text-white">Export Studio Asset</h3>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">NO WATERMARK • FREE</span>
+        </div>
+        <button id="btnCloseExport" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-studio-card transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Export Type Tabs -->
+      <div class="grid grid-cols-3 bg-studio-bg p-1.5 m-4 rounded-xl border border-studio-border">
+        <button data-exptab="image" class="exp-tab-btn py-2 rounded-lg text-xs font-semibold bg-studio-card text-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-400"></i> Image (PNG/WEBP)
+        </button>
+        <button data-exptab="video" class="exp-tab-btn py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="video" class="w-3.5 h-3.5 text-pink-400"></i> Video Loop
+        </button>
+        <button data-exptab="model" class="exp-tab-btn py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="box" class="w-3.5 h-3.5 text-emerald-400"></i> 3D Model
+        </button>
+      </div>
+
+      <!-- TAB 1: IMAGE EXPORT -->
+      <div id="expPanelImage" class="px-5 pb-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Format</label>
+            <select id="expImgFormat" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white">
+              <option value="png">PNG (Lossless + Alpha)</option>
+              <option value="webp">WEBP (High Efficiency)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Resolution</label>
+            <select id="expImgSize" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white">
+              <option value="viewport">Current Viewport (2x Retina)</option>
+              <option value="1080x1080">Square 1:1 (1080 × 1080)</option>
+              <option value="1920x1080">Landscape 16:9 (1920 × 1080)</option>
+              <option value="1080x1920">Vertical Story 9:16 (1080 × 1920)</option>
+              <option value="2560x1440">2K Ultra HD (2560 × 1440)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-studio-bg border border-studio-border cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-white">Transparent Background</p>
+            <p class="text-[11px] text-zinc-400">Renders clean alpha channel for overlays & thumbnails</p>
+          </div>
+          <input id="expImgTransparent" type="checkbox" checked class="w-4 h-4 rounded bg-studio-card border-zinc-600 text-indigo-600 focus:ring-0" />
+        </label>
+
+        <button id="btnDownloadImage" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> Render & Download Image
+        </button>
+      </div>
+
+      <!-- TAB 2: VIDEO EXPORT -->
+      <div id="expPanelVideo" class="hidden px-5 pb-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Loop Duration</label>
+            <select id="expVidDuration" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white">
+              <option value="seamless">Auto Seamless 360° Cycle</option>
+              <option value="3">3 Seconds</option>
+              <option value="5">5 Seconds</option>
+              <option value="8">8 Seconds</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1.5">Frame Rate</label>
+            <select id="expVidFps" class="w-full px-3 py-2 bg-studio-bg border border-studio-border rounded-xl text-xs font-medium text-white">
+              <option value="60">60 FPS (Ultra Smooth)</option>
+              <option value="30">30 FPS (Standard)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between p-3 rounded-xl bg-studio-bg border border-studio-border cursor-pointer">
+          <div>
+            <p class="text-xs font-semibold text-white">Transparent Alpha Video (VP9 WEBM)</p>
+            <p class="text-[11px] text-zinc-400">Drop straight into Premiere, DaVinci, or CapCut</p>
+          </div>
+          <input id="expVidTransparent" type="checkbox" class="w-4 h-4 rounded bg-studio-card border-zinc-600 text-indigo-600 focus:ring-0" />
+        </label>
+
+        <!-- Progress bar (hidden until recording) -->
+        <div id="vidProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-xs">
+            <span class="text-indigo-300 font-medium">Recording WebGL Stream...</span>
+            <span id="vidProgressPct" class="font-mono text-white">0%</span>
+          </div>
+          <div class="w-full h-2 bg-studio-bg rounded-full overflow-hidden">
+            <div id="vidProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 w-0 transition-all duration-150"></div>
+          </div>
+        </div>
+
+        <button id="btnRecordVideo" class="w-full py-3 rounded-xl bg-pink-600 hover:bg-pink-500 text-white font-semibold text-sm shadow-lg shadow-pink-600/25 flex items-center justify-center gap-2 transition">
+          <i data-lucide="disc" class="w-4 h-4"></i> Record & Download Video
+        </button>
+      </div>
+
+      <!-- TAB 3: 3D MODEL EXPORT -->
+      <div id="expPanelModel" class="hidden px-5 pb-5 space-y-3">
+        <p class="text-xs text-zinc-400">Export real watertight 3D geometry with PBR materials for Blender, Cinema4D, Unreal Engine, Spline, or 3D printing.</p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button data-modelfmt="glb" class="exp-model-btn p-3.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-emerald-500/60 text-left transition group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-white group-hover:text-emerald-400">.GLB</span>
+              <i data-lucide="download" class="w-4 h-4 text-zinc-500 group-hover:text-emerald-400"></i>
+            </div>
+            <p class="text-[11px] text-zinc-400">Binary glTF + PBR Textures (Recommended)</p>
+          </button>
+
+          <button data-modelfmt="gltf" class="exp-model-btn p-3.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-emerald-500/60 text-left transition group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-white group-hover:text-emerald-400">.GLTF</span>
+              <i data-lucide="download" class="w-4 h-4 text-zinc-500 group-hover:text-emerald-400"></i>
+            </div>
+            <p class="text-[11px] text-zinc-400">JSON Standard glTF 2.0 Scene</p>
+          </button>
+
+          <button data-modelfmt="obj" class="exp-model-btn p-3.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-emerald-500/60 text-left transition group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-white group-hover:text-emerald-400">.OBJ</span>
+              <i data-lucide="download" class="w-4 h-4 text-zinc-500 group-hover:text-emerald-400"></i>
+            </div>
+            <p class="text-[11px] text-zinc-400">Universal Wavefront Mesh</p>
+          </button>
+
+          <button data-modelfmt="stl" class="exp-model-btn p-3.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border hover:border-emerald-500/60 text-left transition group">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-white group-hover:text-emerald-400">.STL</span>
+              <i data-lucide="download" class="w-4 h-4 text-zinc-500 group-hover:text-emerald-400"></i>
+            </div>
+            <p class="text-[11px] text-zinc-400">3D Printing & CAD Ready</p>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- IMPORT MAP FOR THREE.JS & OPENTYPE.JS -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/",
+        "opentype.js": "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/+esm"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+    import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
+    import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+    import opentype from 'opentype.js';
+
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // =========================================================================
+    // 1. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      mode: 'text', // 'text' | 'image'
+      text: 'NOVA',
+      fontName: 'Orbitron',
+      customFont: null, // parsed opentype.Font
+      letterSpacing: 0.08,
+
+      // Image / SVG state
+      imageSourceType: 'preset', // 'preset' | 'svg' | 'raster'
+      presetKey: 'hexagon',
+      rawSvgText: '',
+      rasterImage: null,
+      rasterThreshold: 128,
+      rasterInvert: false,
+
+      // Geometry
+      depth: 0.45,
+      bevelEnabled: true,
+      bevelSize: 0.035,
+      bevelThickness: 0.04,
+      bevelSegments: 5,
+      scale: 1.0,
+
+      // Scene & Lighting
+      bgColor: '#16161a',
+      transparentBg: false,
+      envPreset: 'softbox',
+      envIntensity: 1.35,
+      lightAngle: 45,
+
+      // Animation
+      animation: 'turntable',
+      playing: true,
+      animSpeed: 1.0,
+      animAmp: 1.0,
+
+      // Material
+      matCategory: 'chrome',
+      matPresetId: 'chrome_polished',
+      color: '#ffffff',
+      metalness: 1.0,
+      roughness: 0.08,
+      clearcoat: 0.4,
+      bumpScale: 0.03,
+      texScale: 1.0,
+      customTextures: {
+        map: null,
+        roughnessMap: null,
+        bumpMap: null
+      }
+    };
+
+    // Font URLs (reliable TTF files from Google Fonts GitHub / CDN for real glyph vector extraction)
+    const FONT_URLS = {
+      'Orbitron': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/orbitron/Orbitron%5Bwght%5D.ttf',
+      'Bebas Neue': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/bebasneue/BebasNeue-Regular.ttf',
+      'Righteous': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/righteous/Righteous-Regular.ttf',
+      'Space Grotesk': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf',
+      'Syne': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/syne/Syne%5Bwght%5D.ttf',
+      'Black Ops One': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/blackopsone/BlackOpsOne-Regular.ttf',
+      'Playfair Display': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf',
+      'Pacifico': 'https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/pacifico/Pacifico-Regular.ttf'
+    };
+    const loadedFontCache = new Map();
+
+    // Built-in Crisp SVG Presets
+    const SVG_PRESETS = {
+      hexagon: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <path d="M100 12 L178 56 L178 144 L100 188 L22 144 L22 56 Z M100 44 L50 72 L50 128 L100 156 L150 128 L150 72 Z"/>
+        <polygon points="100,66 130,83 130,117 100,134 70,117 70,83"/>
+      </svg>`,
+      bolt: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="118,12 42,112 96,112 78,188 158,86 104,86"/>
+      </svg>`,
+      crown: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="22,148 18,62 64,98 100,42 136,98 182,62 178,148"/>
+        <rect x="22" y="156" width="156" height="18" rx="4"/>
+      </svg>`
+    };
+
+    // =========================================================================
+    // 2. THREE.JS SCENE, RENDERER & PROCEDURAL STUDIO HDRI
+    // =========================================================================
+    const canvasHost = document.getElementById('canvasHost');
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvasHost.clientWidth, canvasHost.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    canvasHost.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(state.bgColor);
+
+    const camera = new THREE.PerspectiveCamera(40, canvasHost.clientWidth / canvasHost.clientHeight, 0.1, 100);
+    camera.position.set(0, 0.25, 5.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.5;
+    controls.maxDistance = 18;
+
+    // Studio Light Rig (rotatable around Y)
+    const lightRig = new THREE.Group();
+    scene.add(lightRig);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(4, 6, 5);
+    lightRig.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xc7d2fe, 1.1);
+    fillLight.position.set(-5, 2, 4);
+    lightRig.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xf472b6, 1.4);
+    rimLight.position.set(0, 5, -6);
+    lightRig.add(rimLight);
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+    scene.add(ambientLight);
+
+    // Procedural Studio Environment Map Generator (PMREM)
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+
+    function buildStudioEnvironment(preset) {
+      const envScene = new THREE.Scene();
+
+      // Base dome
+      const domeGeo = new THREE.SphereGeometry(20, 32, 32);
+      let bgHex = 0x101014;
+      let panels = [];
+
+      if (preset === 'softbox') {
+        bgHex = 0x141418;
+        panels = [
+          { pos: [0, 10, 4], rot: [Math.PI / 2.4, 0, 0], size: [16, 8], color: 0xffffff, intensity: 4.5 },
+          { pos: [-10, 2, 6], rot: [0, Math.PI / 3, 0], size: [8, 12], color: 0xe0e7ff, intensity: 3.0 },
+          { pos: [10, 1, 5], rot: [0, -Math.PI / 3, 0], size: [8, 12], color: 0xfef3c7, intensity: 2.8 },
+          { pos: [0, -9, 0], rot: [-Math.PI / 2, 0, 0], size: [18, 18], color: 0x27272a, intensity: 1.2 },
+          { pos: [0, 3, -10], rot: [0, 0, 0], size: [16, 6], color: 0xffffff, intensity: 3.5 }
+        ];
+      } else if (preset === 'cyberpunk') {
+        bgHex = 0x090514;
+        panels = [
+          { pos: [-9, 4, 5], rot: [0, Math.PI / 3, 0], size: [10, 14], color: 0x06b6d4, intensity: 5.5 },
+          { pos: [9, 3, 5], rot: [0, -Math.PI / 3, 0], size: [10, 14], color: 0xec4899, intensity: 5.5 },
+          { pos: [0, 10, 0], rot: [Math.PI / 2, 0, 0], size: [14, 14], color: 0x8b5cf6, intensity: 3.5 },
+          { pos: [0, -8, 4], rot: [-Math.PI / 3, 0, 0], size: [14, 8], color: 0x3b82f6, intensity: 2.5 }
+        ];
+      } else if (preset === 'sunset') {
+        bgHex = 0x1a0f14;
+        panels = [
+          { pos: [6, 7, 6], rot: [Math.PI / 4, -Math.PI / 4, 0], size: [14, 10], color: 0xf59e0b, intensity: 5.0 },
+          { pos: [-8, 2, 4], rot: [0, Math.PI / 3, 0], size: [10, 12], color: 0xf43f5e, intensity: 3.8 },
+          { pos: [0, 9, -6], rot: [Math.PI / 3, 0, 0], size: [16, 8], color: 0x818cf8, intensity: 3.0 }
+        ];
+      } else if (preset === 'contrast') {
+        bgHex = 0x030304;
+        panels = [
+          { pos: [0, 11, 2], rot: [Math.PI / 2.1, 0, 0], size: [22, 3], color: 0xffffff, intensity: 7.5 },
+          { pos: [-11, 0, 3], rot: [0, Math.PI / 2.2, 0], size: [3, 18], color: 0xffffff, intensity: 6.0 },
+          { pos: [11, 0, 3], rot: [0, -Math.PI / 2.2, 0], size: [3, 18], color: 0xd4d4d8, intensity: 5.5 }
+        ];
+      }
+
+      const domeMat = new THREE.MeshBasicMaterial({ color: bgHex, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+      panels.forEach(p => {
+        const geo = new THREE.PlaneGeometry(p.size[0], p.size[1]);
+        const mat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(p.color).multiplyScalar(p.intensity),
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...p.pos);
+        mesh.rotation.set(...p.rot);
+        envScene.add(mesh);
+      });
+
+      const rt = pmremGenerator.fromScene(envScene, 0.03);
+      if (scene.environment) scene.environment.dispose();
+      scene.environment = rt.texture;
+    }
+
+    buildStudioEnvironment(state.envPreset);
+
+    // =========================================================================
+    // 3. PROCEDURAL PBR TEXTURES & MATERIAL LIBRARY
+    // =========================================================================
+    function createProceduralTexture(type, scale = 1) {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      if (type === 'stripes') {
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, size, size);
+        for (let y = 0; y < size; y += 8) {
+          ctx.fillStyle = (y / 8) % 2 === 0 ? '#d4d4d8' : '#3f3f46';
+          ctx.fillRect(0, y, size, 4);
+        }
+      } else if (type === 'grid') {
+        ctx.fillStyle = '#404040';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#e4e4e7';
+        ctx.lineWidth = 3;
+        const step = 32;
+        for (let i = 0; i <= size; i += step) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+        }
+      } else if (type === 'brushed') {
+        ctx.fillStyle = '#808080';
+        ctx.fillRect(0, 0, size, size);
+        for (let i = 0; i < 4000; i++) {
+          const y = Math.random() * size;
+          const x = Math.random() * size;
+          const len = 30 + Math.random() * 120;
+          const v = 100 + Math.floor(Math.random() * 80);
+          ctx.strokeStyle = `rgb(${v},${v},${v})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y); ctx.stroke();
+        }
+      } else if (type === 'carbon') {
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, size, size);
+        const s = 16;
+        for (let y = 0; y < size; y += s) {
+          for (let x = 0; x < size; x += s) {
+            const even = ((x + y) / s) % 2 === 0;
+            ctx.fillStyle = even ? '#3f3f46' : '#09090b';
+            ctx.fillRect(x, y, s - 1, s - 1);
+          }
+        }
+      } else if (type === 'circuit') {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 45; i++) {
+          let x = Math.floor(Math.random() * 16) * 32;
+          let y = Math.floor(Math.random() * 16) * 32;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let seg = 0; seg < 4; seg++) {
+            const dir = Math.floor(Math.random() * 4);
+            const dist = (1 + Math.floor(Math.random() * 3)) * 32;
+            if (dir === 0) x += dist;
+            else if (dir === 1) x -= dist;
+            else if (dir === 2) y += dist;
+            else y -= dist;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#e0f2fe';
+          ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (type === 'hex') {
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(0, 0, size, size);
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.5;
+        const r = 24;
+        const dx = r * 1.5;
+        const dy = r * Math.sqrt(3);
+        for (let col = 0; col < size / dx + 2; col++) {
+          for (let row = 0; row < size / dy + 2; row++) {
+            const cx = col * dx;
+            const cy = row * dy + (col % 2 === 0 ? 0 : dy / 2);
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI / 3) * k;
+              const px = cx + r * Math.cos(ang);
+              const py = cy + r * Math.sin(ang);
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
+          }
+        }
+      } else if (type === 'nebula') {
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#311042');
+        grad.addColorStop(0.5, '#1e1b4b');
+        grad.addColorStop(1, '#0f766e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        for (let i = 0; i < 60; i++) {
+          const x = Math.random() * size;
+          const y = Math.random() * size;
+          const rad = 20 + Math.random() * 80;
+          const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+          g.addColorStop(0, i % 2 === 0 ? 'rgba(236,72,153,0.28)' : 'rgba(56,189,248,0.28)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (type.startsWith('grad_')) {
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        if (type === 'grad_pink') {
+          grad.addColorStop(0, '#ec4899');
+          grad.addColorStop(0.5, '#a855f7');
+          grad.addColorStop(1, '#6366f1');
+        } else if (type === 'grad_cyber') {
+          grad.addColorStop(0, '#06b6d4');
+          grad.addColorStop(0.5, '#3b82f6');
+          grad.addColorStop(1, '#8b5cf6');
+        } else if (type === 'grad_solar') {
+          grad.addColorStop(0, '#ef4444');
+          grad.addColorStop(0.5, '#f97316');
+          grad.addColorStop(1, '#facc15');
+        } else if (type === 'grad_emerald') {
+          grad.addColorStop(0, '#10b981');
+          grad.addColorStop(0.5, '#14b8a6');
+          grad.addColorStop(1, '#84cc16');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(scale, scale);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const MATERIAL_PRESETS = {
+      chrome: [
+        { id: 'chrome_polished', name: 'Polished Chrome', swatch: 'linear-gradient(135deg,#fff,#9ca3af,#f3f4f6)', color: '#ffffff', metalness: 1.0, roughness: 0.06, clearcoat: 0.5, bumpType: null, mapType: null, bumpScale: 0 },
+        { id: 'chrome_brushed', name: 'Brushed Steel', swatch: 'linear-gradient(135deg,#d4d4d8,#71717a)', color: '#e4e4e7', metalness: 0.95, roughness: 0.24, clearcoat: 0.2, bumpType: 'brushed', mapType: null, bumpScale: 0.025 },
+        { id: 'chrome_titanium', name: 'Dark Titanium', swatch: 'linear-gradient(135deg,#52525b,#18181b)', color: '#64748b', metalness: 0.96, roughness: 0.16, clearcoat: 0.4, bumpType: null, mapType: null, bumpScale: 0 },
+        { id: 'chrome_stripes', name: 'Chrome Stripes', swatch: 'repeating-linear-gradient(0deg,#e4e4e7,#e4e4e7 3px,#3f3f46 3px,#3f3f46 6px)', color: '#ffffff', metalness: 1.0, roughness: 0.14, clearcoat: 0.6, bumpType: 'stripes', mapType: null, bumpScale: 0.04 },
+        { id: 'chrome_grid', name: 'Chrome Grid', swatch: 'radial-gradient(#e4e4e7 20%,#27272a 80%)', color: '#f4f4f5', metalness: 1.0, roughness: 0.15, clearcoat: 0.5, bumpType: 'grid', mapType: null, bumpScale: 0.045 },
+        { id: 'chrome_cast', name: 'Rough Cast Metal', swatch: 'linear-gradient(135deg,#a1a1aa,#3f3f46)', color: '#a1a1aa', metalness: 0.88, roughness: 0.42, clearcoat: 0.1, bumpType: 'brushed', mapType: null, bumpScale: 0.04 }
+      ],
+      gold: [
+        { id: 'gold_24k', name: 'Polished 24k Gold', swatch: 'linear-gradient(135deg,#fef08a,#eab308,#ca8a04)', color: '#ffd54f', metalness: 1.0, roughness: 0.08, clearcoat: 0.5, bumpType: null, mapType: null, bumpScale: 0 },
+        { id: 'gold_satin', name: 'Soft Satin Gold', swatch: 'linear-gradient(135deg,#fde047,#a16207)', color: '#facc15', metalness: 0.95, roughness: 0.26, clearcoat: 0.25, bumpType: 'brushed', mapType: null, bumpScale: 0.02 },
+        { id: 'gold_rose', name: 'Rose Gold', swatch: 'linear-gradient(135deg,#fecdd3,#f43f5e,#be123c)', color: '#fda4af', metalness: 0.98, roughness: 0.10, clearcoat: 0.5, bumpType: null, mapType: null, bumpScale: 0 },
+        { id: 'gold_bronze', name: 'Rugged Bronze', swatch: 'linear-gradient(135deg,#d97706,#78350f)', color: '#d97706', metalness: 0.90, roughness: 0.34, clearcoat: 0.15, bumpType: 'brushed', mapType: null, bumpScale: 0.035 }
+      ],
+      cosmic: [
+        { id: 'cosmic_pink', name: 'Iridescent Pink', swatch: 'linear-gradient(135deg,#ec4899,#a855f7,#6366f1)', color: '#ffffff', metalness: 0.75, roughness: 0.12, clearcoat: 0.9, bumpType: null, mapType: 'grad_pink', bumpScale: 0 },
+        { id: 'cosmic_cyber', name: 'Cyber Teal/Blue', swatch: 'linear-gradient(135deg,#06b6d4,#3b82f6,#8b5cf6)', color: '#ffffff', metalness: 0.80, roughness: 0.12, clearcoat: 0.9, bumpType: null, mapType: 'grad_cyber', bumpScale: 0 },
+        { id: 'cosmic_solar', name: 'Solar Flare', swatch: 'linear-gradient(135deg,#ef4444,#f97316,#facc15)', color: '#ffffff', metalness: 0.78, roughness: 0.14, clearcoat: 0.85, bumpType: null, mapType: 'grad_solar', bumpScale: 0 },
+        { id: 'cosmic_emerald', name: 'Emerald Neon', swatch: 'linear-gradient(135deg,#10b981,#14b8a6,#84cc16)', color: '#ffffff', metalness: 0.75, roughness: 0.14, clearcoat: 0.85, bumpType: null, mapType: 'grad_emerald', bumpScale: 0 }
+      ],
+      galactic: [
+        { id: 'gal_carbon', name: 'Carbon Fiber', swatch: 'repeating-linear-gradient(45deg,#27272a,#27272a 4px,#09090b 4px,#09090b 8px)', color: '#ffffff', metalness: 0.65, roughness: 0.25, clearcoat: 0.85, bumpType: 'carbon', mapType: 'carbon', bumpScale: 0.04 },
+        { id: 'gal_circuit', name: 'Cyber Circuit', swatch: 'linear-gradient(135deg,#0f172a,#0284c7)', color: '#ffffff', metalness: 0.85, roughness: 0.18, clearcoat: 0.75, bumpType: 'circuit', mapType: 'circuit', bumpScale: 0.05 },
+        { id: 'gal_hex', name: 'Hex Matrix', swatch: 'linear-gradient(135deg,#18181b,#9333ea)', color: '#ffffff', metalness: 0.85, roughness: 0.20, clearcoat: 0.75, bumpType: 'hex', mapType: 'hex', bumpScale: 0.045 },
+        { id: 'gal_nebula', name: 'Swirl Nebula', swatch: 'linear-gradient(135deg,#311042,#ec4899,#0f766e)', color: '#ffffff', metalness: 0.70, roughness: 0.15, clearcoat: 0.95, bumpType: null, mapType: 'nebula', bumpScale: 0 }
+      ]
+    };
+
+    const logoMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color(state.color),
+      metalness: state.metalness,
+      roughness: state.roughness,
+      clearcoat: state.clearcoat,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: state.envIntensity,
+      side: THREE.DoubleSide
+    });
+
+    let activePresetObj = MATERIAL_PRESETS.chrome[0];
+
+    function syncMaterialFromState() {
+      logoMaterial.color.set(state.color);
+      logoMaterial.metalness = state.metalness;
+      logoMaterial.roughness = state.roughness;
+      logoMaterial.clearcoat = state.clearcoat;
+      logoMaterial.bumpScale = state.bumpScale;
+      logoMaterial.envMapIntensity = state.envIntensity;
+
+      // Diffuse map
+      if (state.customTextures.map) {
+        state.customTextures.map.repeat.set(state.texScale, state.texScale);
+        logoMaterial.map = state.customTextures.map;
+      } else if (activePresetObj && activePresetObj.mapType) {
+        logoMaterial.map = createProceduralTexture(activePresetObj.mapType, state.texScale);
+      } else {
+        logoMaterial.map = null;
+      }
+
+      // Bump map
+      if (state.customTextures.bumpMap) {
+        state.customTextures.bumpMap.repeat.set(state.texScale, state.texScale);
+        logoMaterial.bumpMap = state.customTextures.bumpMap;
+      } else if (activePresetObj && activePresetObj.bumpType) {
+        logoMaterial.bumpMap = createProceduralTexture(activePresetObj.bumpType, state.texScale);
+      } else {
+        logoMaterial.bumpMap = null;
+      }
+
+      // Roughness map
+      if (state.customTextures.roughnessMap) {
+        state.customTextures.roughnessMap.repeat.set(state.texScale, state.texScale);
+        logoMaterial.roughnessMap = state.customTextures.roughnessMap;
+      } else {
+        logoMaterial.roughnessMap = null;
+      }
+
+      logoMaterial.needsUpdate = true;
+    }
+
+    // =========================================================================
+    // 4. VECTOR EXTRUSION ENGINE (OPENTYPE.JS + SVGLOADER + RASTER TRACER)
+    // =========================================================================
+    const logoGroup = new THREE.Group();
+    scene.add(logoGroup);
+
+    function clearLogoGroup() {
+      while (logoGroup.children.length > 0) {
+        const child = logoGroup.children[0];
+        if (child.geometry) child.geometry.dispose();
+        logoGroup.remove(child);
+      }
+    }
+
+    // Convert opentype.js glyph path commands into Three.js ShapePath -> Shapes
+    function opentypePathToShapes(otPath) {
+      const shapePath = new THREE.ShapePath();
+      for (const cmd of otPath.commands) {
+        if (cmd.type === 'M') {
+          shapePath.moveTo(cmd.x, -cmd.y);
+        } else if (cmd.type === 'L') {
+          shapePath.lineTo(cmd.x, -cmd.y);
+        } else if (cmd.type === 'Q') {
+          shapePath.quadraticCurveTo(cmd.x1, -cmd.y1, cmd.x, -cmd.y);
+        } else if (cmd.type === 'C') {
+          shapePath.bezierCurveTo(cmd.x1, -cmd.y1, cmd.x2, -cmd.y2, cmd.x, -cmd.y);
+        } else if (cmd.type === 'Z') {
+          if (shapePath.currentPath) shapePath.currentPath.closePath();
+        }
+      }
+      return SVGLoader.createShapes(shapePath);
+    }
+
+    // Fallback procedural blocky vector font if offline / CDN blocked
+    function createFallbackTextShapes(text, spacing) {
+      const shapes = [];
+      const charW = 0.65;
+      const charH = 1.0;
+      const step = charW + spacing;
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === ' ') continue;
+        const x = i * step;
+        const s = new THREE.Shape();
+        s.moveTo(x, 0);
+        s.lineTo(x + charW, 0);
+        s.lineTo(x + charW, charH);
+        s.lineTo(x, charH);
+        s.closePath();
+        shapes.push(s);
+      }
+      return shapes;
+    }
+
+    async function getActiveFont() {
+      if (state.customFont) return state.customFont;
+      if (loadedFontCache.has(state.fontName)) {
+        return loadedFontCache.get(state.fontName);
+      }
+      const badge = document.getElementById('fontStatusBadge');
+      badge.textContent = 'Loading Font...';
+      badge.className = 'text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300';
+      try {
+        const url = FONT_URLS[state.fontName];
+        const res = await fetch(url);
+        const buf = await res.arrayBuffer();
+        const font = opentype.parse(buf);
+        loadedFontCache.set(state.fontName, font);
+        badge.textContent = 'Vector Ready';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400';
+        return font;
+      } catch (err) {
+        console.warn('Font fetch fallback triggered:', err);
+        badge.textContent = 'Fallback Vector';
+        return null;
+      }
+    }
+
+    // Raster PNG/JPG to Vector Contours (Moore-Neighbor / Marching Squares Boundary Trace)
+    function traceRasterToShapes(img, threshold, invert) {
+      const maxDim = 180;
+      const aspect = img.width / img.height;
+      const w = aspect >= 1 ? maxDim : Math.max(24, Math.round(maxDim * aspect));
+      const h = aspect >= 1 ? Math.max(24, Math.round(maxDim / aspect)) : maxDim;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w + 2;
+      canvas.height = h + 2;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 1, 1, w, h);
+
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const cw = canvas.width;
+      const ch = canvas.height;
+
+      // Determine if image has significant transparency
+      let transparentPixels = 0;
+      for (let i = 3; i < imgData.length; i += 4) {
+        if (imgData[i] < 128) transparentPixels++;
+      }
+      const useAlpha = transparentPixels > (cw * ch * 0.08);
+
+      const grid = new Uint8Array(cw * ch);
+      for (let y = 1; y < ch - 1; y++) {
+        for (let x = 1; x < cw - 1; x++) {
+          const idx = (y * cw + x) * 4;
+          const a = imgData[idx + 3];
+          let filled = false;
+          if (useAlpha) {
+            filled = a >= threshold;
+          } else {
+            const lum = 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+            filled = lum < threshold;
+          }
+          if (invert) filled = !filled;
+          grid[y * cw + x] = filled ? 1 : 0;
+        }
+      }
+
+      // Marching squares edge segments -> closed polylines
+      const edges = new Map();
+      const addEdge = (x1, y1, x2, y2) => {
+        const k1 = `${x1},${y1}`;
+        const k2 = `${x2},${y2}`;
+        if (!edges.has(k1)) edges.set(k1, []);
+        edges.get(k1).push({ x: x2, y: y2, key: k2 });
+      };
+
+      for (let y = 0; y < ch - 1; y++) {
+        for (let x = 0; x < cw - 1; x++) {
+          const tl = grid[y * cw + x];
+          const tr = grid[y * cw + (x + 1)];
+          const br = grid[(y + 1) * cw + (x + 1)];
+          const bl = grid[(y + 1) * cw + x];
+          const code = (tl << 3) | (tr << 2) | (br << 1) | bl;
+          if (code === 0 || code === 15) continue;
+
+          const top = [x + 0.5, y];
+          const right = [x + 1, y + 0.5];
+          const bottom = [x + 0.5, y + 1];
+          const left = [x, y + 0.5];
+
+          switch (code) {
+            case 1: addEdge(...left, ...bottom); break;
+            case 2: addEdge(...bottom, ...right); break;
+            case 3: addEdge(...left, ...right); break;
+            case 4: addEdge(...right, ...top); break;
+            case 5: addEdge(...left, ...top); addEdge(...right, ...bottom); break;
+            case 6: addEdge(...bottom, ...top); break;
+            case 7: addEdge(...left, ...top); break;
+            case 8: addEdge(...top, ...left); break;
+            case 9: addEdge(...top, ...bottom); break;
+            case 10: addEdge(...top, ...right); addEdge(...bottom, ...left); break;
+            case 11: addEdge(...top, ...right); break;
+            case 12: addEdge(...right, ...left); break;
+            case 13: addEdge(...right, ...bottom); break;
+            case 14: addEdge(...bottom, ...left); break;
+          }
+        }
+      }
+
+      const shapePath = new THREE.ShapePath();
+      const visited = new Set();
+
+      for (const [startKey, nextList] of edges.entries()) {
+        if (visited.has(startKey) || nextList.length === 0) continue;
+        const loop = [];
+        let currKey = startKey;
+        let safety = 0;
+        while (currKey && safety < 20000) {
+          safety++;
+          visited.add(currKey);
+          const [px, py] = currKey.split(',').map(Number);
+          loop.push(new THREE.Vector2(px, -py));
+          const candidates = edges.get(currKey) || [];
+          const next = candidates.find(c => !visited.has(c.key));
+          if (!next) break;
+          currKey = next.key;
+        }
+        if (loop.length >= 6) {
+          // Chaikin smoothing pass for crisp curves
+          const smooth = [];
+          for (let i = 0; i < loop.length; i++) {
+            const p0 = loop[i];
+            const p1 = loop[(i + 1) % loop.length];
+            smooth.push(new THREE.Vector2(0.75 * p0.x + 0.25 * p1.x, 0.75 * p0.y + 0.25 * p1.y));
+            smooth.push(new THREE.Vector2(0.25 * p0.x + 0.75 * p1.x, 0.25 * p0.y + 0.75 * p1.y));
+          }
+          shapePath.moveTo(smooth[0].x, smooth[0].y);
+          for (let i = 1; i < smooth.length; i++) {
+            shapePath.lineTo(smooth[i].x, smooth[i].y);
+          }
+          shapePath.closePath();
+        }
+      }
+
+      return SVGLoader.createShapes(shapePath);
+    }
+
+    function parseSvgStringToShapes(svgText) {
+      const loader = new SVGLoader();
+      const svgData = loader.parse(svgText);
+      const allShapes = [];
+      for (const path of svgData.paths) {
+        const shapes = SVGLoader.createShapes(path);
+        for (const s of shapes) {
+          // Flip Y because SVG Y goes down while 3D Y goes up
+          const flipped = new THREE.Shape();
+          const pts = s.getPoints(16);
+          if (pts.length > 0) {
+            flipped.moveTo(pts[0].x, -pts[0].y);
+            for (let i = 1; i < pts.length; i++) {
+              flipped.lineTo(pts[i].x, -pts[i].y);
+            }
+            flipped.closePath();
+            for (const hole of s.holes) {
+              const hPts = hole.getPoints(16);
+              if (hPts.length > 0) {
+                const fHole = new THREE.Path();
+                fHole.moveTo(hPts[0].x, -hPts[0].y);
+                for (let i = 1; i < hPts.length; i++) {
+                  fHole.lineTo(hPts[i].x, -hPts[i].y);
+                }
+                fHole.closePath();
+                flipped.holes.push(fHole);
+              }
+            }
+            allShapes.push(flipped);
+          }
+        }
+      }
+      return allShapes;
+    }
+
+    // Main 3D Mesh Builder
+    async function rebuildLogoGeometry() {
+      let shapes = [];
+
+      if (state.mode === 'text') {
+        const text = (state.text || 'LOGO').trim() || 'LOGO';
+        const font = await getActiveFont();
+        if (font) {
+          const fontSize = 100;
+          const scaleFactor = 1 / font.unitsPerEm;
+          let cursorX = 0;
+          const glyphs = font.stringToGlyphs(text);
+          for (let i = 0; i < glyphs.length; i++) {
+            const glyph = glyphs[i];
+            const path = glyph.getPath(cursorX, 0, fontSize);
+            const gShapes = opentypePathToShapes(path);
+            shapes.push(...gShapes);
+            const advance = (glyph.advanceWidth || 500) * scaleFactor * fontSize;
+            cursorX += advance + state.letterSpacing * fontSize;
+          }
+        } else {
+          shapes = createFallbackTextShapes(text, state.letterSpacing);
+        }
+      } else {
+        if (state.imageSourceType === 'preset') {
+          shapes = parseSvgStringToShapes(SVG_PRESETS[state.presetKey] || SVG_PRESETS.hexagon);
+        } else if (state.imageSourceType === 'svg' && state.rawSvgText) {
+          shapes = parseSvgStringToShapes(state.rawSvgText);
+        } else if (state.imageSourceType === 'raster' && state.rasterImage) {
+          shapes = traceRasterToShapes(state.rasterImage, state.rasterThreshold, state.rasterInvert);
+        }
+      }
+
+      if (shapes.length === 0) {
+        shapes = parseSvgStringToShapes(SVG_PRESETS.hexagon);
+      }
+
+      clearLogoGroup();
+
+      // Normalize shape scale before extrusion so bevel parameters behave predictably across fonts & SVGs
+      const tempGeo = new THREE.ShapeGeometry(shapes);
+      tempGeo.computeBoundingBox();
+      const bb = tempGeo.boundingBox;
+      const rawW = Math.max(0.001, bb.max.x - bb.min.x);
+      const rawH = Math.max(0.001, bb.max.y - bb.min.y);
+      const normScale = 2.6 / Math.max(rawW, rawH * 1.15);
+      tempGeo.dispose();
+
+      const extrudeSettings = {
+        depth: state.depth,
+        bevelEnabled: state.bevelEnabled,
+        bevelSegments: state.bevelSegments,
+        steps: 1,
+        bevelSize: state.bevelEnabled ? state.bevelSize : 0,
+        bevelThickness: state.bevelEnabled ? state.bevelThickness : 0,
+        curveSegments: 16
+      };
+
+      const geometry = new THREE.ExtrudeGeometry(shapes, extrudeSettings);
+      geometry.scale(normScale, normScale, 1);
+
+      // Center pivot accurately in X, Y, and Z
+      geometry.computeBoundingBox();
+      const center = new THREE.Vector3();
+      geometry.boundingBox.getCenter(center);
+      geometry.translate(-center.x, -center.y, -center.z);
+      geometry.computeVertexNormals();
+
+      // Generate clean planar UVs so procedural patterns (Carbon, Circuit, Gradients) map crisply
+      const posAttr = geometry.attributes.position;
+      const uvAttr = geometry.attributes.uv;
+      geometry.computeBoundingBox();
+      const finalBB = geometry.boundingBox;
+      const spanX = Math.max(0.01, finalBB.max.x - finalBB.min.x);
+      const spanY = Math.max(0.01, finalBB.max.y - finalBB.min.y);
+      const span = Math.max(spanX, spanY);
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vy = posAttr.getY(i);
+        uvAttr.setXY(i, (vx - finalBB.min.x) / span, (vy - finalBB.min.y) / span);
+      }
+      uvAttr.needsUpdate = true;
+
+      const mesh = new THREE.Mesh(geometry, logoMaterial);
+      mesh.name = 'Logo3DMesh';
+      logoGroup.add(mesh);
+      logoGroup.scale.setScalar(state.scale);
+
+      // Update polygon counter
+      const triCount = geometry.index ? geometry.index.count / 3 : posAttr.count / 3;
+      document.getElementById('polyCountLabel').textContent = `${Math.round(triCount).toLocaleString()} tris`;
+    }
+
+    // =========================================================================
+    // 5. UI BINDINGS & INTERACTIVITY
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const borderCol = type === 'error' ? 'border-rose-500/50 text-rose-200' : 'border-emerald-500/50 text-emerald-200';
+      el.className = `px-4 py-2.5 rounded-xl bg-studio-panel/95 backdrop-blur-md border ${borderCol} text-xs font-medium shadow-2xl flex items-center gap-2 transition-all`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'}"></span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 250);
+      }, 2800);
+    }
+
+    // Mode Switching
+    function setMode(newMode) {
+      state.mode = newMode;
+      const btnText = document.getElementById('navModeText');
+      const btnImg = document.getElementById('navModeImage');
+      const panelText = document.getElementById('panelTextMode');
+      const panelImg = document.getElementById('panelImageMode');
+
+      if (newMode === 'text') {
+        btnText.className = 'mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-studio-card text-white shadow';
+        btnImg.className = 'mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+        panelText.classList.remove('hidden');
+        panelImg.classList.add('hidden');
+      } else {
+        btnImg.className = 'mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-studio-card text-white shadow';
+        btnText.className = 'mode-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-400 hover:text-white';
+        panelImg.classList.remove('hidden');
+        panelText.classList.add('hidden');
+      }
+      rebuildLogoGeometry();
+    }
+
+    document.getElementById('navModeText').addEventListener('click', () => setMode('text'));
+    document.getElementById('navModeImage').addEventListener('click', () => setMode('image'));
+
+    // Text & Font Controls
+    let textDebounce;
+    document.getElementById('logoTextInput').addEventListener('input', (e) => {
+      state.text = e.target.value;
+      clearTimeout(textDebounce);
+      textDebounce = setTimeout(rebuildLogoGeometry, 90);
+    });
+
+    document.getElementById('fontSelect').addEventListener('change', (e) => {
+      state.fontName = e.target.value;
+      state.customFont = null;
+      document.getElementById('customFontLabel').textContent = 'Upload Custom Font (.ttf, .otf, .woff)';
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('btnRandomFont').addEventListener('click', () => {
+      const keys = Object.keys(FONT_URLS);
+      const others = keys.filter(k => k !== state.fontName);
+      const pick = others[Math.floor(Math.random() * others.length)];
+      state.fontName = pick;
+      state.customFont = null;
+      document.getElementById('fontSelect').value = pick;
+      rebuildLogoGeometry();
+      showToast(`Switched font to ${pick}`);
+    });
+
+    document.getElementById('customFontInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = opentype.parse(buf);
+        state.customFont = parsed;
+        document.getElementById('customFontLabel').textContent = file.name;
+        document.getElementById('fontStatusBadge').textContent = 'Custom Font';
+        rebuildLogoGeometry();
+        showToast(`Loaded custom font: ${file.name}`);
+      } catch (err) {
+        showToast('Could not parse font file', 'error');
+      }
+    });
+
+    document.getElementById('sliderLetterSpacing').addEventListener('input', (e) => {
+      state.letterSpacing = parseFloat(e.target.value);
+      document.getElementById('valLetterSpacing').textContent = state.letterSpacing.toFixed(2);
+      rebuildLogoGeometry();
+    });
+
+    // Image / SVG Controls
+    document.querySelectorAll('.sample-svg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.imageSourceType = 'preset';
+        state.presetKey = btn.dataset.preset;
+        document.getElementById('rasterControls').classList.add('hidden');
+        rebuildLogoGeometry();
+      });
+    });
+
+    function handleUploadedDesignFile(file) {
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+      if (ext === 'ttf' || ext === 'otf' || ext === 'woff') {
+        file.arrayBuffer().then(buf => {
+          state.customFont = opentype.parse(buf);
+          setMode('text');
+          document.getElementById('customFontLabel').textContent = file.name;
+          showToast(`Loaded font: ${file.name}`);
+        });
+        return;
+      }
+
+      setMode('image');
+      if (file.type === 'image/svg+xml' || ext === 'svg') {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          state.imageSourceType = 'svg';
+          state.rawSvgText = ev.target.result;
+          document.getElementById('rasterControls').classList.add('hidden');
+          rebuildLogoGeometry();
+          showToast(`Extruded SVG: ${file.name}`);
+        };
+        reader.readAsText(file);
+      } else if (file.type.startsWith('image/')) {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          state.imageSourceType = 'raster';
+          state.rasterImage = img;
+          document.getElementById('rasterControls').classList.remove('hidden');
+          rebuildLogoGeometry();
+          showToast(`Traced image into 3D: ${file.name}`);
+        };
+        img.src = url;
+      }
+    }
+
+    document.getElementById('logoFileInput').addEventListener('change', (e) => {
+      handleUploadedDesignFile(e.target.files[0]);
+    });
+
+    document.getElementById('btnQuickUpload').addEventListener('click', () => {
+      document.getElementById('logoFileInput').click();
+    });
+
+    document.getElementById('sliderThreshold').addEventListener('input', (e) => {
+      state.rasterThreshold = parseInt(e.target.value, 10);
+      document.getElementById('valThreshold').textContent = state.rasterThreshold;
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('chkInvertTrace').addEventListener('change', (e) => {
+      state.rasterInvert = e.target.checked;
+      rebuildLogoGeometry();
+    });
+
+    // Global Drag & Drop onto Viewport
+    const dragOverlay = document.getElementById('dragOverlay');
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dragOverlay.classList.remove('hidden');
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dragOverlay.classList.add('hidden');
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dragOverlay.classList.add('hidden');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        handleUploadedDesignFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Geometry Sliders
+    document.getElementById('sliderDepth').addEventListener('input', (e) => {
+      state.depth = parseFloat(e.target.value);
+      document.getElementById('valDepth').textContent = state.depth.toFixed(2);
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('chkBevel').addEventListener('change', (e) => {
+      state.bevelEnabled = e.target.checked;
+      document.getElementById('bevelSubControls').style.opacity = state.bevelEnabled ? '1' : '0.4';
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('sliderBevelSize').addEventListener('input', (e) => {
+      state.bevelSize = parseFloat(e.target.value);
+      document.getElementById('valBevelSize').textContent = state.bevelSize.toFixed(3);
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('sliderBevelThickness').addEventListener('input', (e) => {
+      state.bevelThickness = parseFloat(e.target.value);
+      document.getElementById('valBevelThickness').textContent = state.bevelThickness.toFixed(3);
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('sliderBevelSegments').addEventListener('input', (e) => {
+      state.bevelSegments = parseInt(e.target.value, 10);
+      document.getElementById('valBevelSegments').textContent = state.bevelSegments;
+      rebuildLogoGeometry();
+    });
+
+    document.getElementById('sliderScale').addEventListener('input', (e) => {
+      state.scale = parseFloat(e.target.value);
+      document.getElementById('valScale').textContent = `${state.scale.toFixed(2)}x`;
+      logoGroup.scale.setScalar(state.scale);
+    });
+
+    // Scene & Lighting Controls
+    function updateBackground() {
+      const vp = document.getElementById('viewportContainer');
+      if (state.transparentBg) {
+        scene.background = null;
+        vp.classList.add('checkerboard-bg');
+      } else {
+        vp.classList.remove('checkerboard-bg');
+        scene.background = new THREE.Color(state.bgColor);
+      }
+    }
+
+    document.getElementById('bgColorPicker').addEventListener('input', (e) => {
+      state.bgColor = e.target.value;
+      state.transparentBg = false;
+      document.getElementById('chkTransparentBg').checked = false;
+      updateBackground();
+    });
+
+    document.querySelectorAll('.bg-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.bgColor = btn.dataset.bg;
+        state.transparentBg = false;
+        document.getElementById('bgColorPicker').value = state.bgColor;
+        document.getElementById('chkTransparentBg').checked = false;
+        updateBackground();
+      });
+    });
+
+    document.getElementById('chkTransparentBg').addEventListener('change', (e) => {
+      state.transparentBg = e.target.checked;
+      updateBackground();
+    });
+
+    document.getElementById('envPresetSelect').addEventListener('change', (e) => {
+      state.envPreset = e.target.value;
+      buildStudioEnvironment(state.envPreset);
+    });
+
+    document.getElementById('sliderEnvIntensity').addEventListener('input', (e) => {
+      state.envIntensity = parseFloat(e.target.value);
+      document.getElementById('valEnvIntensity').textContent = state.envIntensity.toFixed(2);
+      logoMaterial.envMapIntensity = state.envIntensity;
+    });
+
+    document.getElementById('sliderLightAngle').addEventListener('input', (e) => {
+      state.lightAngle = parseFloat(e.target.value);
+      document.getElementById('valLightAngle').textContent = `${state.lightAngle}°`;
+      lightRig.rotation.y = THREE.MathUtils.degToRad(state.lightAngle);
+    });
+
+    // =========================================================================
+    // 6. MATERIAL PRESETS UI & CUSTOM PBR
+    // =========================================================================
+    function renderMaterialSwatches(category) {
+      state.matCategory = category;
+      document.querySelectorAll('.mat-cat-btn').forEach(b => {
+        if (b.dataset.matcat === category) {
+          b.className = 'mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-studio-card text-white whitespace-nowrap transition';
+        } else {
+          b.className = 'mat-cat-btn flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition';
+        }
+      });
+
+      const grid = document.getElementById('materialSwatchesGrid');
+      grid.innerHTML = '';
+      const list = MATERIAL_PRESETS[category] || [];
+
+      list.forEach(item => {
+        const isSelected = state.matPresetId === item.id;
+        const btn = document.createElement('button');
+        btn.className = `flex items-center gap-2.5 p-2 rounded-xl border text-left transition ${
+          isSelected
+            ? 'bg-indigo-600/20 border-indigo-500 text-white'
+            : 'bg-studio-bg hover:bg-studio-card border-studio-border text-zinc-300'
+        }`;
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-full shrink-0 border border-white/20 shadow-inner" style="background:${item.swatch}"></span>
+          <span class="text-[11px] font-medium truncate">${item.name}</span>
+        `;
+        btn.addEventListener('click', () => applyMaterialPreset(item));
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyMaterialPreset(preset) {
+      state.matPresetId = preset.id;
+      activePresetObj = preset;
+      state.color = preset.color;
+      state.metalness = preset.metalness;
+      state.roughness = preset.roughness;
+      state.clearcoat = preset.clearcoat;
+      state.bumpScale = preset.bumpScale;
+
+      // Clear custom maps when choosing preset
+      state.customTextures = { map: null, roughnessMap: null, bumpMap: null };
+
+      // Sync UI sliders
+      document.getElementById('activeMatLabel').textContent = preset.name;
+      document.getElementById('matColorPicker').value = preset.color;
+      document.getElementById('sliderMetalness').value = preset.metalness;
+      document.getElementById('valMetalness').textContent = preset.metalness.toFixed(2);
+      document.getElementById('sliderRoughness').value = preset.roughness;
+      document.getElementById('valRoughness').textContent = preset.roughness.toFixed(2);
+      document.getElementById('sliderClearcoat').value = preset.clearcoat;
+      document.getElementById('valClearcoat').textContent = preset.clearcoat.toFixed(2);
+      document.getElementById('sliderBumpScale').value = preset.bumpScale;
+      document.getElementById('valBumpScale').textContent = preset.bumpScale.toFixed(3);
+
+      syncMaterialFromState();
+      renderMaterialSwatches(state.matCategory);
+    }
+
+    document.querySelectorAll('.mat-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderMaterialSwatches(btn.dataset.matcat));
+    });
+
+    // Custom PBR Slider Listeners
+    document.getElementById('matColorPicker').addEventListener('input', (e) => {
+      state.color = e.target.value;
+      syncMaterialFromState();
+    });
+    document.getElementById('sliderMetalness').addEventListener('input', (e) => {
+      state.metalness = parseFloat(e.target.value);
+      document.getElementById('valMetalness').textContent = state.metalness.toFixed(2);
+      syncMaterialFromState();
+    });
+    document.getElementById('sliderRoughness').addEventListener('input', (e) => {
+      state.roughness = parseFloat(e.target.value);
+      document.getElementById('valRoughness').textContent = state.roughness.toFixed(2);
+      syncMaterialFromState();
+    });
+    document.getElementById('sliderClearcoat').addEventListener('input', (e) => {
+      state.clearcoat = parseFloat(e.target.value);
+      document.getElementById('valClearcoat').textContent = state.clearcoat.toFixed(2);
+      syncMaterialFromState();
+    });
+    document.getElementById('sliderBumpScale').addEventListener('input', (e) => {
+      state.bumpScale = parseFloat(e.target.value);
+      document.getElementById('valBumpScale').textContent = state.bumpScale.toFixed(3);
+      syncMaterialFromState();
+    });
+    document.getElementById('sliderTexScale').addEventListener('input', (e) => {
+      state.texScale = parseFloat(e.target.value);
+      document.getElementById('valTexScale').textContent = `${state.texScale.toFixed(1)}x`;
+      syncMaterialFromState();
+    });
+
+    // Custom Texture File Loaders
+    function bindTextureInput(inputId, mapKey, label) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        new THREE.TextureLoader().load(url, (tex) => {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          if (mapKey === 'map') tex.colorSpace = THREE.SRGBColorSpace;
+          state.customTextures[mapKey] = tex;
+          if (mapKey === 'bumpMap' && state.bumpScale === 0) {
+            state.bumpScale = 0.04;
+            document.getElementById('sliderBumpScale').value = 0.04;
+            document.getElementById('valBumpScale').textContent = '0.040';
+          }
+          syncMaterialFromState();
+          showToast(`Applied custom ${label} map`);
+        });
+      });
+    }
+    bindTextureInput('texDiffuseInput', 'map', 'Diffuse');
+    bindTextureInput('texRoughnessInput', 'roughnessMap', 'Roughness');
+    bindTextureInput('texBumpInput', 'bumpMap', 'Bump/Normal');
+
+    // =========================================================================
+    // 7. ANIMATION LOOP & CAMERA PRESETS
+    // =========================================================================
+    const ANIM_LABELS = {
+      none: 'Static / Manual Orbit',
+      turntable: '360° Turntable Spin',
+      pendulum: 'Pendulum Swing',
+      float: 'Levitate & Float',
+      wobble: 'Tilt & Pulse',
+      figure8: 'Figure-8 Orbit'
+    };
+
+    document.querySelectorAll('.anim-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.animation = btn.dataset.anim;
+        document.querySelectorAll('.anim-btn').forEach(b => {
+          if (b.dataset.anim === state.animation) {
+            b.className = 'anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-indigo-600/20 border border-indigo-500 text-left text-xs font-semibold text-white transition';
+          } else {
+            b.className = 'anim-btn flex items-center gap-2 p-2.5 rounded-xl bg-studio-bg hover:bg-studio-card border border-studio-border text-left text-xs font-medium text-zinc-300 transition';
+          }
+        });
+        document.getElementById('hudAnimName').textContent = ANIM_LABELS[state.animation];
+        if (state.animation === 'none') {
+          logoGroup.rotation.set(0, 0, 0);
+          logoGroup.position.set(0, 0, 0);
+        }
+      });
+    });
+
+    function syncSpeedSliders(val) {
+      state.animSpeed = val;
+      document.getElementById('sliderAnimSpeed').value = val;
+      document.getElementById('hudSpeedSlider').value = val;
+      document.getElementById('valAnimSpeed').textContent = `${val.toFixed(1)}x`;
+      document.getElementById('hudSpeedVal').textContent = `${val.toFixed(1)}x`;
+    }
+    document.getElementById('sliderAnimSpeed').addEventListener('input', (e) => syncSpeedSliders(parseFloat(e.target.value)));
+    document.getElementById('hudSpeedSlider').addEventListener('input', (e) => syncSpeedSliders(parseFloat(e.target.value)));
+
+    document.getElementById('sliderAnimAmp').addEventListener('input', (e) => {
+      state.animAmp = parseFloat(e.target.value);
+      document.getElementById('valAnimAmp').textContent = state.animAmp.toFixed(1);
+    });
+
+    document.getElementById('btnPlayPause').addEventListener('click', () => {
+      state.playing = !state.playing;
+      const icon = document.getElementById('iconPlayPause');
+      icon.setAttribute('data-lucide', state.playing ? 'pause' : 'play');
+      lucide.createIcons();
+    });
+
+    // Camera Presets
+    function setCameraPreset(preset) {
+      document.querySelectorAll('.cam-preset-btn').forEach(b => {
+        b.className = b.dataset.cam === preset
+          ? 'cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium bg-studio-card text-white transition'
+          : 'cam-preset-btn px-2 py-1 rounded-lg text-[11px] font-medium text-zinc-300 hover:bg-studio-card hover:text-white transition';
+      });
+      controls.target.set(0, 0, 0);
+      if (preset === 'front') camera.position.set(0, 0, 5.2);
+      else if (preset === 'iso') camera.position.set(2.4, 1.35, 4.5);
+      else if (preset === 'side') camera.position.set(5.2, 0, 0);
+      else if (preset === 'top') camera.position.set(0, 5.2, 0.01);
+      controls.update();
+    }
+
+    document.querySelectorAll('.cam-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+    document.getElementById('btnResetCamera').addEventListener('click', () => setCameraPreset('iso'));
+    document.getElementById('btnCenterModel').addEventListener('click', () => setCameraPreset('iso'));
+
+    // =========================================================================
+    // 8. EXPORT SYSTEM (HIGH-RES PNG/WEBP, SEAMLESS WEBM VIDEO, GLB/GLTF/OBJ/STL)
+    // =========================================================================
+    const exportModal = document.getElementById('exportModal');
+    document.getElementById('btnOpenExport').addEventListener('click', () => exportModal.classList.remove('hidden'));
+    document.getElementById('btnCloseExport').addEventListener('click', () => exportModal.classList.add('hidden'));
+    exportModal.addEventListener('click', (e) => {
+      if (e.target === exportModal) exportModal.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.exp-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.exptab;
+        document.querySelectorAll('.exp-tab-btn').forEach(b => {
+          b.className = b.dataset.exptab === tab
+            ? 'exp-tab-btn py-2 rounded-lg text-xs font-semibold bg-studio-card text-white flex items-center justify-center gap-1.5 transition'
+            : 'exp-tab-btn py-2 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white flex items-center justify-center gap-1.5 transition';
+        });
+        document.getElementById('expPanelImage').classList.toggle('hidden', tab !== 'image');
+        document.getElementById('expPanelVideo').classList.toggle('hidden', tab !== 'video');
+        document.getElementById('expPanelModel').classList.toggle('hidden', tab !== 'model');
+      });
+    });
+
+    function triggerDownload(blobOrUrl, filename) {
+      const a = document.createElement('a');
+      a.href = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // IMAGE EXPORT
+    document.getElementById('btnDownloadImage').addEventListener('click', () => {
+      const format = document.getElementById('expImgFormat').value;
+      const sizeOpt = document.getElementById('expImgSize').value;
+      const wantTransparent = document.getElementById('expImgTransparent').checked;
+
+      const origW = canvasHost.clientWidth;
+      const origH = canvasHost.clientHeight;
+      const origBg = scene.background;
+
+      let targetW = origW * 2;
+      let targetH = origH * 2;
+      if (sizeOpt !== 'viewport') {
+        const parts = sizeOpt.split('x').map(Number);
+        targetW = parts[0];
+        targetH = parts[1];
+      }
+
+      if (wantTransparent) {
+        scene.background = null;
+      } else if (!scene.background) {
+        scene.background = new THREE.Color(state.bgColor);
+      }
+
+      camera.aspect = targetW / targetH;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(1);
+      renderer.setSize(targetW, targetH, false);
+      renderer.render(scene, camera);
+
+      const mime = format === 'webp' ? 'image/webp' : 'image/png';
+      const dataUrl = renderer.domElement.toDataURL(mime, 0.96);
+
+      // Restore viewport
+      scene.background = origBg;
+      camera.aspect = origW / origH;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(origW, origH, false);
+      renderer.render(scene, camera);
+
+      const cleanName = (state.mode === 'text' ? state.text : 'logo').replace(/[^a-z0-9]/gi, '_').toLowerCase() || '3dlogo';
+      triggerDownload(dataUrl, `${cleanName}_3d.${format}`);
+      showToast(`Downloaded ${targetW}×${targetH} ${format.toUpperCase()}!`);
+    });
+
+    // VIDEO LOOP EXPORT
+    let isRecordingVideo = false;
+    document.getElementById('btnRecordVideo').addEventListener('click', () => {
+      if (isRecordingVideo) return;
+      const durOpt = document.getElementById('expVidDuration').value;
+      const fps = parseInt(document.getElementById('expVidFps').value, 10);
+      const wantTransparent = document.getElementById('expVidTransparent').checked;
+
+      // Calculate exact seamless 360 degree rotation duration if seamless chosen
+      let durationSec = 4;
+      if (durOpt === 'seamless') {
+        // Angular velocity in turntable is 1.1 * animSpeed rad/s -> full 2*PI cycle:
+        const omega = 1.1 * Math.max(0.2, state.animSpeed);
+        durationSec = Math.min(12, Math.max(2, (Math.PI * 2) / omega));
+        if (state.animation === 'none') {
+          state.animation = 'turntable';
+        }
+      } else {
+        durationSec = parseFloat(durOpt);
+      }
+
+      state.playing = true;
+      const origBg = scene.background;
+      if (wantTransparent) {
+        scene.background = null;
+      } else if (!scene.background) {
+        scene.background = new THREE.Color(state.bgColor);
+      }
+
+      const stream = renderer.domElement.captureStream(fps);
+      const mimeTypes = [
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const recorder = new MediaRecorder(stream, {
+        mimeType: chosenMime,
+        videoBitsPerSecond: 12_000_000
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      recorder.onstop = () => {
+        isRecordingVideo = false;
+        scene.background = origBg;
+        document.getElementById('vidProgressWrap').classList.add('hidden');
+        document.getElementById('btnRecordVideo').disabled = false;
+        const blob = new Blob(chunks, { type: chosenMime });
+        const cleanName = (state.mode === 'text' ? state.text : 'logo').replace(/[^a-z0-9]/gi, '_').toLowerCase() || '3dlogo';
+        triggerDownload(blob, `${cleanName}_loop.webm`);
+        showToast('3D Video Loop exported!');
+      };
+
+      isRecordingVideo = true;
+      document.getElementById('btnRecordVideo').disabled = true;
+      const progressWrap = document.getElementById('vidProgressWrap');
+      const progressBar = document.getElementById('vidProgressBar');
+      const progressPct = document.getElementById('vidProgressPct');
+      progressWrap.classList.remove('hidden');
+
+      // Reset phase so seamless loop starts cleanly at 0
+      animClock = 0;
+      recorder.start();
+
+      const startTime = performance.now();
+      const totalMs = durationSec * 1000;
+      const interval = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+        progressBar.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+        if (elapsed >= totalMs) {
+          clearInterval(interval);
+          if (recorder.state !== 'inactive') recorder.stop();
+        }
+      }, 60);
+    });
+
+    // 3D MODEL EXPORT (.GLB, .GLTF, .OBJ, .STL)
+    document.querySelectorAll('.exp-model-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fmt = btn.dataset.modelfmt;
+        const cleanName = (state.mode === 'text' ? state.text : 'logo').replace(/[^a-z0-9]/gi, '_').toLowerCase() || '3dlogo';
+
+        // Clone upright mesh at origin for clean CAD/3D software import
+        const exportMesh = logoGroup.children[0].clone();
+        exportMesh.position.set(0, 0, 0);
+        exportMesh.rotation.set(0, 0, 0);
+        exportMesh.scale.setScalar(state.scale);
+        exportMesh.updateMatrixWorld();
+
+        if (fmt === 'glb' || fmt === 'gltf') {
+          const exporter = new GLTFExporter();
+          exporter.parse(
+            exportMesh,
+            (result) => {
+              if (fmt === 'glb') {
+                const blob = new Blob([result], { type: 'model/gltf-binary' });
+                triggerDownload(blob, `${cleanName}.glb`);
+              } else {
+                const json = JSON.stringify(result, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                triggerDownload(blob, `${cleanName}.gltf`);
+              }
+              showToast(`Exported ${cleanName}.${fmt.toUpperCase()}`);
+            },
+            (err) => {
+              console.error(err);
+              showToast('Export error occurred', 'error');
+            },
+            { binary: fmt === 'glb' }
+          );
+        } else if (fmt === 'stl') {
+          const exporter = new STLExporter();
+          const stlBinary = exporter.parse(exportMesh, { binary: true });
+          const blob = new Blob([stlBinary], { type: 'application/octet-stream' });
+          triggerDownload(blob, `${cleanName}.stl`);
+          showToast(`Exported 3D Printable ${cleanName}.STL`);
+        } else if (fmt === 'obj') {
+          const exporter = new OBJExporter();
+          const objText = exporter.parse(exportMesh);
+          const blob = new Blob([objText], { type: 'text/plain' });
+          triggerDownload(blob, `${cleanName}.obj`);
+          showToast(`Exported ${cleanName}.OBJ`);
+        }
+      });
+    });
+
+    // =========================================================================
+    // 9. RESIZE HANDLING & MAIN RENDER LOOP
+    // =========================================================================
+    function handleResize() {
+      const w = canvasHost.clientWidth;
+      const h = canvasHost.clientHeight;
+      if (w === 0 || h === 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', handleResize);
+    new ResizeObserver(handleResize).observe(canvasHost);
+
+    let lastFrameTime = performance.now();
+    let animClock = 0;
+    let frameCounter = 0;
+    let fpsTimer = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // FPS counter
+      frameCounter++;
+      fpsTimer += dt;
+      if (fpsTimer >= 0.5) {
+        const fps = Math.round(frameCounter / fpsTimer);
+        document.getElementById('fpsLabel').textContent = `${fps} FPS`;
+        frameCounter = 0;
+        fpsTimer = 0;
+      }
+
+      if (state.playing && state.animation !== 'none') {
+        animClock += dt * state.animSpeed;
+        const amp = state.animAmp;
+
+        if (state.animation === 'turntable') {
+          logoGroup.position.set(0, 0, 0);
+          logoGroup.rotation.set(0, animClock * 1.1, 0);
+        } else if (state.animation === 'pendulum') {
+          logoGroup.position.set(0, 0, 0);
+          logoGroup.rotation.set(
+            Math.sin(animClock * 1.4) * 0.12 * amp,
+            Math.sin(animClock * 1.8) * 0.55 * amp,
+            Math.cos(animClock * 1.8) * 0.06 * amp
+          );
+        } else if (state.animation === 'float') {
+          logoGroup.position.set(0, Math.sin(animClock * 2.2) * 0.18 * amp, 0);
+          logoGroup.rotation.set(
+            Math.sin(animClock * 1.5) * 0.08 * amp,
+            Math.sin(animClock * 1.1) * 0.25 * amp,
+            Math.cos(animClock * 1.5) * 0.06 * amp
+          );
+        } else if (state.animation === 'wobble') {
+          logoGroup.position.set(0, 0, 0);
+          logoGroup.rotation.set(
+            Math.sin(animClock * 2.6) * 0.22 * amp,
+            Math.cos(animClock * 2.1) * 0.28 * amp,
+            Math.sin(animClock * 1.7) * 0.14 * amp
+          );
+          const pulse = state.scale * (1 + Math.sin(animClock * 3.2) * 0.04 * amp);
+          logoGroup.scale.setScalar(pulse);
+        } else if (state.animation === 'figure8') {
+          logoGroup.position.set(
+            Math.sin(animClock * 1.5) * 0.22 * amp,
+            Math.sin(animClock * 3.0) * 0.10 * amp,
+            0
+          );
+          logoGroup.rotation.set(
+            Math.sin(animClock * 3.0) * 0.18 * amp,
+            Math.sin(animClock * 1.5) * 0.45 * amp,
+            0
+          );
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Boot Studio
+    renderMaterialSwatches('chrome');
+    applyMaterialPreset(MATERIAL_PRESETS.chrome[0]);
+    setCameraPreset('iso');
+    rebuildLogoGeometry();
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

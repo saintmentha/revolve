@@ -1,4 +1,4 @@
-# 3DLogoLab Studio
+# Revolve
 
 A browser based 3D logo creator. Turn text or an image into an extruded, styled 3D logo, preview it in an interactive studio, animate it, and export it for use in other projects.
 

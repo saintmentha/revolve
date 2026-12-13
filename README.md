@@ -12,6 +12,10 @@ A browser based 3D logo creator. Turn text or an image into an extruded, styled 
 - **Animation:** Preview static/orbit, turntable, pendulum, float, tilt/pulse, and figure eight motion. Adjust speed and amplitude.
 - **Export:** Save still images as PNG or WebP, record WebM video loops, or export models as GLB, glTF, OBJ, or STL.
 
+## Try it online
+
+Use the live version here: [Revolve](https://sites.google.com/view/menthas-logo-spinner/).
+
 ## Run locally
 
 This is a single page app. Save the HTML as `index.html`, then serve the folder with any local static web server. Open the local URL in a modern browser with WebGL enabled.
